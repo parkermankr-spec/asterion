@@ -1,6 +1,67 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#122a35"><title>ASTERION | 아스테리온 제국립 아카데미</title><meta name="description" content="제국력 728년, 아스테리온 제국립 아카데미에 오신 것을 환영합니다."><link rel="stylesheet" href="style.css"></head><body>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#122a35"><title>ASTERION | 아스테리온 제국립 아카데미</title><meta name="description" content="제국력 728년, 아스테리온 제국립 아카데미에 오신 것을 환영합니다."><link rel="stylesheet" href="style.css"></head><body><style>html:has(#opening){overflow:hidden}#opening{position:fixed;inset:0;background:#080912;z-index:2147483646;transition:opacity .55s;touch-action:none}#opening canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#opening button{position:absolute;right:5%;bottom:max(16px,env(safe-area-inset-bottom));padding:12px;border:0;background:transparent;color:#eee;cursor:pointer;font:12px system-ui;letter-spacing:1px}</style><div id="opening"><canvas aria-hidden="true"></canvas><button>건너뛰기　›</button></div><script>(()=>{
+const k='asterion', [ink,bg,label,first,last]={
+asterion:['#ffdc94','#100d24','IMPERIAL ACADEMY   /   728','입학 허가서에 새겨진 봉인','아스테리온의 문이 열립니다'],
+eden:['#81ffdc','#031317','E-DEN    /    GATE 01','생체 정보 대조 중','관리자 인증 완료   ·   방공문 개방'],
+neon:['#ff5bb5','#0d0318','NEON CITY   /   2089','도시망 침투 중','접속 성공   ·   첫 의뢰 수신'],
+exodus:['#ffca91','#030915','EXODUS    /    DEPARTURE','지구 궤도 이탈 준비','항해 개시'],
+eve:['#ffccd4','#231623','EVE-07    /    2074.05.17','오전 8시   ·   이브 기동 중','강제 초기화까지 24시간'],
+aegis:['#ffdf78','#090e16','AEGIS   /   FIRST PLATOON','제1소대 신입생 신원 확인','경보   ·   크림슨 반응 감지']
+}[k];
+const el=document.getElementById('opening'),canvas=el.firstElementChild,c=canvas.getContext('2d'),pi=Math.PI,T=2*pi,{sin,cos}=Math;
+const clamp=v=>Math.min(1,Math.max(0,v)),ease=v=>.5-.5*cos(pi*clamp(v));
+let W,H,S,D,start,done=false;
+function size(){W=el.clientWidth;H=el.clientHeight;D=Math.min(devicePixelRatio,1.7);S=Math.min(W/392,H/490,1.6);canvas.width=W*D;canvas.height=H*D}
+const line=(x,y,u,v)=>{c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()},ring=(r,a=0,b=T)=>{c.beginPath();c.arc(0,0,r,a,b);c.stroke()},type=(v,y,s=12,font='monospace')=>{c.font=s+'px '+font;c.fillText(v,0,y)},color=v=>c.fillStyle=c.strokeStyle=v;
+let seed=203;const rnd=()=>((seed=seed*16807%2147483647)/2147483647),stars=Array.from({length:270},()=>[rnd(),rnd(),rnd()]);
+function frame(now){
+if(done)return;
+start??=now;const t=(now-start)/1000,p=ease(t/2.45),q=ease((t-2.45)/.6),a=W/S/2,b=H/S/2,red=k==='aegis'&&t>2.45,tint=red?'#ff475a':ink;
+c.setTransform(D*S,0,0,D*S,W*D/2,H*D/2);c.globalAlpha=1;color(bg);c.fillRect(-a,-b,2*a,2*b);
+const glow=c.createRadialGradient(0,0,0,0,0,Math.max(a,b));glow.addColorStop(0,tint+'24');glow.addColorStop(1,'transparent');color(glow);c.fillRect(-a,-b,2*a,2*b);
+c.textAlign='center';c.lineWidth=1;color(tint);
+for(let [x,y,z] of stars){
+c.globalAlpha=.16+.45*z;
+if(k==='exodus'){let r=((y+t*.06+q*.7)%1)**2*Math.hypot(a,b),u=cos(T*x),v=sin(T*x);line(u*r,v*r,u*r*(1.007+q*.65),v*r*(1.007+q*.65))}
+else if(k==='neon'){let f=((y+t*(.2+z*.35))%1-.5)*2*b;line((2*x-1)*a,f,(2*x-1)*a-4,f+18*z)}
+else c.fillRect((2*x-1)*a+sin(t+x*16)*6,((y-t*.025*z+1)%1-.5)*2*b,1+z,1+z)
+}
+c.globalAlpha=1;c.save();c.translate(0,-18);
+if(k==='asterion'){
+c.shadowColor=ink;c.shadowBlur=10;
+for(let i=0;i<3;i++){c.save();c.rotate((i%2?1:-1)*(1.8*p+t*.14));let r=124-15*i;ring(r,0,T*ease(t/(.9+i*.48)));for(let j=0;j<48*p;j++){c.rotate(T/48);line(r-2,0,r-(j%4?5:11),0)}
+if(i===2)for(let j=0;j<8*p;j++){c.rotate(pi/4);line(r,0,-r*.707,r*.707)}c.restore()}
+c.scale(.4+p*.6,.4+p*.6);type('✦',18,54,'serif');c.globalAlpha=q;ring(136);type('♛',-45,24,'serif')
+}else if(k==='eden'){
+for(let i of [-1,1]){c.save();c.scale(i,1);c.translate(q*a,0);color('#102a30');c.fillRect(2,-b,a,2*b);color('#386166');for(let h of [-1,1]){line(0,h*110,60,h*167);line(60,h*167,a,h*167);line(15,h*122,15,h*b)}color(ink);line(0,-110,0,110);c.restore()}
+c.globalAlpha=1-q;color(ink);ring(109);ring(104);c.scale(.85,1.14);for(let j=0;j<13;j++){c.beginPath();c.arc(0,0,8+j*5,-2.6+j*.14,3.3+j*.12);c.stroke()}c.shadowColor=ink;c.shadowBlur=12;line(-94,-80+160*p,94,-80+160*p);c.globalAlpha=q;type('OPEN',6,24)
+}else if(k==='neon'){
+let glitch=t<2.5&&sin(t*17)>.55;
+for(let i=0;i<24;i++){let x=i*14-168,h=18+stars[i][0]*74;c.globalAlpha=.45;color(i%2?ink:'#4afdff');c.strokeRect(x,97-h,12,h);for(let j=0;j<h-9;j+=8)c.fillRect(x+3,102-h+j,5,2)}
+c.globalAlpha=1;c.translate(glitch?9:0,-18);for(let [x,col] of [[-3,'#00ffff'],[3,ink],[0,'white']]){color(col);c.save();c.translate(x,0);type('NEON'.split('').map((v,i)=>p*4>i?v:String.fromCharCode(65+Math.floor((t*25+i*19)%26))).join(''),13,74,'monospace');c.restore()}
+if(glitch)for(let i=0;i<9;i++)c.fillRect(sin(i*t)*132,i*9-55,47,2);type('SYS // '+String(Math.floor(p*100)).padStart(3,'0')+'%',-63)
+}else if(k==='exodus'){
+c.globalAlpha=1-q;ring(100);c.lineWidth=3;ring(106,-pi/2,T*p-pi/2);type('0'+Math.max(0,3-Math.floor(t/.82)),20,62);c.globalAlpha=q;type('EXODUS',10,34)
+}else if(k==='eve'){
+c.shadowColor=ink;c.shadowBlur=10;c.lineWidth=2;
+for(let i=0;i<150;i++){let x=i*2-150,y=sin(i*.19+t*5)*6+sin(i*.42-t*5)*3;let h=Math.abs(y)*(1+3*Math.exp(-x*x/1100));line(x,-h,x,h)}
+c.globalAlpha=p;type(t<2.45?'“좋은 아침이에요.”':'24 : 00 : 00',-60,22,'serif');type('E V E   /   0 7',81)
+}else{
+for(let i=0;i<4;i++){c.rotate(pi/2);line(102,102,70,102);line(102,102,102,70)}
+c.save();c.rotate(t*2);for(let i=0;i<4;i++){c.rotate(pi/2);ring(86,0,1.34)}c.restore()
+c.lineWidth=2;for(let i of [-1,1]){line(0,-57,i*49,-39);line(i*49,-39,i*39,26);line(i*39,26,0,57)}
+type(red?'!':'01',13,36);if(!red)line(-115,p*184-92,115,p*184-92);else {c.globalAlpha=.4+.3*sin(t*16);ring(110+28*q)}
+}
+c.restore();color(tint);c.globalAlpha=.85;type(label,-176,12);c.globalAlpha=1;type(t<2.45?first:last,154,15,'system-ui');c.globalAlpha=.25;line(-107,175,107,175);c.globalAlpha=1;line(-107,175,-107+214*p,175);
+if(t>=3.65)finish();else requestAnimationFrame(frame)
+}
+function key(e){if(e.key==='Escape')finish()}
+function finish(){if(done)return;done=true;removeEventListener('resize',size);removeEventListener('keydown',key);el.style.opacity='0';el.style.pointerEvents='none';setTimeout(()=>el.remove(),580)}
+if(location.hash||matchMedia('(prefers-reduced-motion: reduce)').matches){el.remove();return}
+size();addEventListener('resize',size);addEventListener('keydown',key);el.lastElementChild.onclick=finish;setTimeout(finish,5500);requestAnimationFrame(frame)
+})()
+</script>
 <canvas id="spark" aria-hidden="true"></canvas>
-<div class="intro" id="intro"><div class="envelope"><div class="seal">✦</div><p class="small">제국력 728년 · 3월 2일</p><h1>입학 허가서</h1><p>아스테리온 제국립 아카데미</p><button class="gold" id="enter">봉인 열기</button><button class="quiet" id="silent">음악 없이 입장</button></div></div>
+<div class="intro" id="intro" style="display:none"><div class="envelope"><div class="seal">✦</div><p class="small">제국력 728년 · 3월 2일</p><h1>입학 허가서</h1><p>아스테리온 제국립 아카데미</p><button class="gold" id="enter">봉인 열기</button><button class="quiet" id="silent">음악 없이 입장</button></div></div>
 <header><a href="#home" class="brand"><span>✦</span> ASTERION</a><nav><a href="#academy">아카데미</a><a href="#people">인물</a><a href="#calendar">학사</a><a href="#world">세계</a><a href="#admission">입학</a></nav><button id="sound" aria-label="음악 켜기">♪ <span>OFF</span></button></header>
 <main><section id="home" class="hero"><div class="hero-bg"></div><div class="hero-content"><p class="eyebrow">IMPERIAL ACADEMY · 728 SPRING</p><div class="crest">✧</div><h1>ASTERION</h1><p class="ko-title">아스테리온 제국립 아카데미</p><p class="lead">검과 마법, 그리고 앞으로 네가 만날 사람들.<br>제국의 봄, 당신의 이야기가 시작된다.</p><div class="actions"><button class="gold" data-pv>▶ 공식 PV</button><a class="outline" href="#admission">입학 허가서</a></div></div><a href="#academy" class="scroll">아카데미 둘러보기 <span>⌄</span></a><div class="hero-date">728.03.02 <span>입학식</span></div></section>
 <section id="academy" class="section light"><div class="heading"><p class="eyebrow">THE IMPERIAL ACADEMY</p><h2>네 번의 봄, 그리고 새로운 시작.</h2><p>수도 루엔에 위치한 4년제 기숙 교육기관. 만 20세 이상이라면 신분과 종족에 관계없이 선발합니다.</p></div><div class="feature"><img src="entrance-01.webp" alt="아스테리온 대강당"><div><p class="tag">제국력 728년</p><h3>입학식의 아침</h3><p>대강당의 햇살 아래 새로운 동료들과 마주한다. 어느 학부에서 어떤 꿈을 이룰지는 당신의 선택이다.</p><a href="#admission" class="textlink">신입생 등록</a></div></div><div class="departments"><article><img src="event-01.webp" alt="검술 실습"><div><span class="symbol">⚔</span><h3>검술부</h3><p>자세와 보법부터 실전 검술, 무기술과 전술 지휘까지.</p><small>비기너 · 엑스퍼트 · 그레듀에이트 · 마스터</small></div></article><article><img src="event-04.webp" alt="마법 연구"><div><span class="symbol">✧</span><h3>마법부</h3><p>마력 제어, 속성마법, 마법진과 고대 술식 연구.</p><small>1서클부터 8서클까지</small></div></article></div></section>
@@ -10,4 +71,4 @@
 <section class="section moments light"><div class="heading"><p class="eyebrow">MEMORIES TO BE MADE</p><h2>당신만의 학창 시절</h2><p>어떤 순간을 함께할지는 실제 이야기 속 선택에 달려 있습니다.</p></div><div class="gallery" id="gallery"><button data-gallery="0"><img src="event-06.webp" alt="빗속의 우산"><span>빗속의 반쪽 우산</span></button><button data-gallery="1"><img src="event-07.webp" alt="대련 뒤의 약속"><span>패배 뒤의 약속</span></button><button data-gallery="2"><img src="event-09.webp" alt="환수와 교감"><span>은꼬리의 첫걸음</span></button></div></section>
 <section id="admission" class="admission"><div class="letter"><p class="eyebrow">LETTER OF ADMISSION · 728</p><div class="seal">✦</div><h2>입학 허가서</h2><p>아스테리온 제국립 아카데미에 오신 것을 환영합니다.<br>리시아가 옆자리에 앉아 이름과 희망 학부를 묻습니다.</p><form id="admissionForm"><label for="name">이름</label><input id="name" required maxlength="30" placeholder="당신의 이름"><fieldset><legend>희망 학부</legend><label><input type="radio" name="dept" value="검술부" required> 검술부</label><label><input type="radio" name="dept" value="마법부"> 마법부</label></fieldset><button class="gold" type="submit">입학 기록 작성</button></form><div id="registered" hidden><p id="greeting"></p><button id="copy" class="outline-dark">입학 정보 복사</button><a class="gold" href="https://zeta-ai.io/ko/plots/925e2c03-3a84-454a-8264-9a311e8b6e84/profile?share_id=t4r6w6h4" target="_blank" rel="noopener">제타에서 이야기 시작</a><button class="quiet" id="reset">다시 작성</button></div><p class="privacy">입학 기록은 이 브라우저에서만 작성되며, 제타 대화에는 직접 입력해야 합니다.</p></div></section>
 </main><footer><a href="#home" class="brand">✦ ASTERION</a><span>아스테리온 제국립 아카데미 · 작품 소개</span><a href="#home">처음으로</a></footer>
-<dialog id="modal"><button class="close" aria-label="닫기">×</button><div id="modalBody"></div></dialog><audio id="bgm" src="theme.mp3" preload="none" loop></audio><script src="data.js"></script><script src="app.js"></script></body></html>
+<dialog id="modal"><button class="close" aria-label="닫기">×</button><div id="modalBody"></div></dialog><audio id="bgm" src="theme.mp3" preload="none" loop></audio><script src="data.js"></script><script src="app.js"></script><script>document.body.style.overflow="";document.getElementById("intro").remove()</script></body></html>
